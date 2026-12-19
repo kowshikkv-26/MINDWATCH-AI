@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7
     DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'mindwatch.db').as_posix()}"
     CORS_ORIGINS: str = "*"
+    CORS_ORIGIN_REGEX: str | None = None
     AI_PROVIDER: str = "ollama"
     HF_TOKEN: str | None = Field(default=None, repr=False)
     HF_MODEL: str = "openai/gpt-oss-120b"

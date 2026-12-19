@@ -12,8 +12,18 @@ os.environ["USE_PT"] = "1"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 os.environ["KERAS_BACKEND"] = "torch"
 
-import torch
-from transformers import pipeline, AutoTokenizer, AutoModelForSequenceClassification
+try:
+    import torch
+    from transformers import pipeline, AutoTokenizer, AutoModelForSequenceClassification
+    _TORCH_AVAILABLE = True
+except ImportError:
+    torch = None
+    pipeline = None
+    AutoTokenizer = None
+    AutoModelForSequenceClassification = None
+    _TORCH_AVAILABLE = False
+
+import httpx
 from typing import List, Dict, Union
 import logging
 import threading
@@ -33,12 +43,41 @@ class DistilRoBERTaEmotionAnalyzer(BaseEmotionModel):
     def __init__(self):
         """Initialize the emotion analysis pipeline"""
         self.model_name = "j-hartmann/emotion-english-distilroberta-base"
-        self.device = 0 if torch.cuda.is_available() else -1
+        self.device = 0 if (_TORCH_AVAILABLE and torch.cuda.is_available()) else -1
         self.pipeline = None
         self.tokenizer = None
         self.model = None
         self._is_loaded = False
         self._load_lock = threading.Lock()
+        self._hf_client = None
+
+    @staticmethod
+    def _use_hf_api() -> bool:
+        mode = os.getenv("EMOTION_PROVIDER", "local").strip().lower()
+        return mode in {"hf", "hf_api", "huggingface"} or not _TORCH_AVAILABLE
+
+    def _analyze_via_hf_api(self, text: str) -> Dict[str, Union[str, float, Dict]]:
+        token = (os.getenv("HF_TOKEN") or "").strip()
+        if not token:
+            raise RuntimeError("EMOTION_PROVIDER=hf_api requires HF_TOKEN to be set.")
+        if self._hf_client is None:
+            self._hf_client = httpx.Client(timeout=20.0)
+        url = f"https://router.huggingface.co/hf-inference/models/{self.model_name}"
+        resp = self._hf_client.post(
+            url,
+            headers={"Authorization": f"Bearer {token}"},
+            json={"inputs": text[:512]},
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        results = payload[0] if (isinstance(payload, list) and payload and isinstance(payload[0], list)) else payload
+        top_emotion = max(results, key=lambda x: x["score"])
+        all_scores = {item["label"]: float(item["score"]) for item in results}
+        return {
+            "emotion": top_emotion["label"],
+            "confidence": float(top_emotion["score"]),
+            "all_scores": all_scores,
+        }
     
     def is_loaded(self) -> bool:
         """Check if model is loaded"""
@@ -62,7 +101,11 @@ class DistilRoBERTaEmotionAnalyzer(BaseEmotionModel):
             return True
 
         with self._load_lock:
-            if self._is_loaded and self.pipeline:
+            if self._is_loaded and (self.pipeline or self._use_hf_api()):
+                return True
+            if self._use_hf_api():
+                self._is_loaded = True
+                logger.info("Using remote Hugging Face Inference API for emotion model: %s", self.model_name)
                 return True
             try:
                 logger.info("Loading model: %s", self.model_name)
@@ -102,15 +145,19 @@ class DistilRoBERTaEmotionAnalyzer(BaseEmotionModel):
             Dictionary with emotion, confidence, and all scores
         """
         try:
-            if not self.pipeline or not self._is_loaded:
-                self.load_model()
-            
             if not text or len(text.strip()) < 3:
                 return {
                     'emotion': 'neutral',
                     'confidence': 0.0,
                     'all_scores': {}
                 }
+
+            if self._use_hf_api():
+                self._is_loaded = True
+                return self._analyze_via_hf_api(text)
+
+            if not self.pipeline or not self._is_loaded:
+                self.load_model()
             
             # Get predictions
             results = self.pipeline(text[:512])[0]  # Truncate to model limit

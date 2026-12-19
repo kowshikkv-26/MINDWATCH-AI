@@ -1,5 +1,6 @@
-const configuredApiBase = window.MINDWATCH_API_BASE || document.querySelector('meta[name="mindwatch-api-base"]')?.content;
-const defaultApiBase = ['8080', '8081', '8082'].includes(window.location.port)
+const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+const configuredApiBase = (window.MINDWATCH_API_BASE || document.querySelector('meta[name="mindwatch-api-base"]')?.content || '').trim();
+const defaultApiBase = (isLocalHost && ['8080', '8081', '8082'].includes(window.location.port))
     ? `${window.location.protocol}//${window.location.hostname}:8000`
     : window.location.origin;
 const API_BASE_URL = (configuredApiBase || defaultApiBase).replace(/\/$/, '');

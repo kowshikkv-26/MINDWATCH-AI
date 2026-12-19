@@ -76,10 +76,11 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="MINDWATCH AI API", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=500)
 
-# Restrict browser origins to the configured local/development frontends.
+# Restrict browser origins to the configured local/development/production frontends.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
+    allow_origin_regex=(settings.CORS_ORIGIN_REGEX or None),
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -416,9 +417,9 @@ async def analyze_audio(file: UploadFile = File(...), db: Session = Depends(get_
         }
     except HTTPException:
         raise
-    except RuntimeError as exc:
+    except (RuntimeError, ImportError, ModuleNotFoundError) as exc:
         logger.exception("Audio analysis dependency failure")
-        raise HTTPException(status_code=503, detail=str(exc))
+        raise HTTPException(status_code=503, detail=f"Audio analysis unavailable: {exc}")
     except Exception:
         logger.exception("Audio analysis failed")
         raise HTTPException(status_code=500, detail="Audio analysis failed. Please try another file.")
@@ -543,9 +544,12 @@ async def analyze_image(
         return result
     except HTTPException:
         raise
-    except RuntimeError as exc:
+    except (RuntimeError, ImportError, ModuleNotFoundError) as exc:
         logger.exception("Image analysis dependency failure")
-        raise HTTPException(status_code=503, detail=str(exc))
+        raise HTTPException(
+            status_code=503,
+            detail="Facial emotion image analysis requires optional DeepFace/vision dependencies on this server.",
+        )
     except Exception:
         logger.exception("Image analysis failed")
         raise HTTPException(status_code=500, detail="Image analysis failed. Please try another image.")
