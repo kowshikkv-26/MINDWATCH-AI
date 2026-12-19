@@ -23,12 +23,10 @@ git push -u origin main
 ---
 
 ## 3. Deploy Frontend on Vercel (`web_app/frontend`)
-1. Set your Render backend URL in `web_app/frontend/js/config.js`:
-   ```js
-   window.MINDWATCH_API_BASE = "https://<your-render-service>.onrender.com";
-   ```
-   Commit and push that change (or alternatively add Vercel proxy rewrites in `web_app/frontend/vercel.json` for `/api/:path*`, `/analyze/:path*`, and `/health` pointing to your Render URL).
-2. In [Vercel Dashboard](https://vercel.com/) → **Add New Project** → import `kowshikkv-26/MINDWATCH-AI`:
-   - Recommended **Root Directory**: `web_app/frontend` (Framework Preset: `Other`, Build Command: empty, Output Directory: `.`).
+1. In [Vercel Dashboard](https://vercel.com/) → **Add New Project** → import `kowshikkv-26/MINDWATCH-AI`:
+   - Recommended **Root Directory**: `web_app/frontend` (Framework Preset: `Other` — `vercel.json` handles `buildCommand` & `outputDirectory` automatically).
    - Or deploy from repo root directly (root `vercel.json` outputs `web_app/frontend` and `.vercelignore` excludes backend files).
+2. Add the frontend **Environment Variable** in Vercel (**Project Settings → Environment Variables**):
+   - `MINDWATCH_API_BASE` = `https://<your-render-service>.onrender.com` (no trailing slash).
+   - At build time, `generate_config.js` writes `window.MINDWATCH_API_BASE` into `js/config.js` automatically.
 3. Visit your Vercel URL: `/`, `/login`, `/register`, and `/dashboard` will all work with SPA routing.

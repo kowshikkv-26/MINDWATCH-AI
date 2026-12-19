@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "",
+  "buildCommand": "node web_app/frontend/generate_config.js",
   "outputDirectory": "web_app/frontend",
   "headers": [
     {
