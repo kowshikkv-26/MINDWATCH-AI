@@ -1,0 +1,25 @@
+digraph EmotionApp {
+  rankdir=LR;
+  node [shape=box, style=filled, fillcolor="#f8f9fa", fontname="Arial"];
+  User -> UI [label="open app / choose page"];
+  UI -> PageManual [label="Manual Text"];
+  UI -> PageYTVideo [label="YouTube Video"];
+  UI -> PageYTChannel [label="YouTube Channel"];
+  UI -> PageReddit [label="Reddit Post"];
+  UI -> PageTwitter [label="Twitter Account"];
+  UI -> PageReport [label="Final Report"];
+
+  PageManual -> TextIngest [label="text input / batch"];
+  PageYTVideo -> TextIngest [label="extract captions/comments"];
+  PageYTChannel -> TextIngest [label="collect comments/videos"];
+  PageReddit -> TextIngest [label="fetch via API"];
+  PageTwitter -> TextIngest [label="fetch via API"];
+
+  TextIngest -> TextProcessor -> BatchProcessor -> ModelFactory -> EmotionAnalyzer -> Inference -> Results -> DataFrame -> Analysis -> Charts -> UIOutputs;
+  UIOutputs -> Export [label="download CSV/JSON/XLSX"];
+  UIOutputs -> PageReport [label="include in report"];
+
+  // Optional comparison path
+  EmotionAnalyzer -> CustomModel [label="optional custom model"];
+  CustomModel -> Comparison -> UIOutputs;
+}

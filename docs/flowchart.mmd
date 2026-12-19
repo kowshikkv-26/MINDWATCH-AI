@@ -1,0 +1,34 @@
+flowchart TD
+  User[User / Researcher]
+  UI[Streamlit UI Pages]
+  UI -->|select page| PageManual[Manual Text]
+  UI -->|select page| PageYTVideo[YouTube Video]
+  UI -->|select page| PageYTChannel[YouTube Channel]
+  UI -->|select page| PageReddit[Reddit Post]
+  UI -->|select page| PageTwitter[Twitter Account]
+  UI -->|select page| PageReport[Final Report]
+
+  PageManual -->|text input / batch| TextIngest[Data Ingest]
+  PageYTVideo -->|extract captions/comments| TextIngest
+  PageYTChannel -->|collect comments/videos| TextIngest
+  PageReddit -->|fetch post/comments via API| TextIngest
+  PageTwitter -->|fetch tweets via API| TextIngest
+
+  TextIngest --> TextProcessor[TextProcessor (cleaning, dedup, truncate)]
+  TextProcessor --> BatchProc[BatchProcessor (chunking, progress)]
+  BatchProc --> ModelFactoryNode[ModelFactory / Model Selector]
+  ModelFactoryNode --> EmotionModel[Emotion Analyzer (DistilRoBERTa / custom)]
+  EmotionModel --> Inference[Inference: analyze_single / analyze_batch]
+  Inference --> Results[Results (emotion, confidence, all_scores)]
+  Results --> DataFrame[BatchProcessor.create_dataframe_from_results]
+  DataFrame --> Analysis[Aggregate: distribution / avg confidence / dominant]
+  Analysis --> Charts[ChartBuilder (bar/pie/hist)]
+  Charts --> UIOutputs[UI Display & Metrics]
+  UIOutputs -->|download| Export[ExportUtils (CSV/JSON/XLSX)]
+  UIOutputs --> PageReport
+
+  subgraph Optional_Comparison
+    EmotionModel --> CustomModel[Custom ML Model (if available)]
+    CustomModel --> Comparison[Compare results / agreement]
+    Comparison --> UIOutputs
+  end

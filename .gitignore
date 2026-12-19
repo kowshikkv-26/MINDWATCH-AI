@@ -1,0 +1,76 @@
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+
+# Conflict copies & temporary scratch files
+*-USER.*
+scratch/
+
+# Cache
+.cache/
+*.cache
+
+# Large files and models
+*.bin
+*.pt
+*.pth
+*.safetensors
+models/**/*.bin
+models/**/*.pt
+models/**/*.pth
+web_app/backend/models/models--*/
+web_app/backend/models/.locks/
+web_app/backend/models/CACHEDIR.TAG
+
+# Local runtime data and generated reports
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+web_app/backend/*.db
+web_app/backend/reports_storage/
+web_app/backend/test.db
+test.db
+reports_storage/
+temp_*
+*.pdf

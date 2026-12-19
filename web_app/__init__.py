@@ -1,0 +1,1 @@
+"""MINDWATCH web application package."""

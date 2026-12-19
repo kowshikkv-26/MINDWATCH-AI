@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINDWATCH AI | Mental Wellness & Emotional Intelligence</title>
+    <meta name="description" content="Understand your emotional patterns and build healthier habits with AI.">
+    <meta name="mindwatch-api-base" content="http://127.0.0.1:8000">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons (FontAwesome & Lucide via CDN) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    
+    <!-- Chart.js, Three.js & GSAP + ScrollTrigger -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/theme.css?v=cosmic-3">
+    <link rel="stylesheet" href="/css/layout.css?v=cosmic-3">
+    <link rel="stylesheet" href="/css/components.css?v=cosmic-3">
+    <link rel="stylesheet" href="/css/landing.css?v=cosmic-3">
+    
+</head>
+<body>
+
+    <!-- Standalone Animated Landing Page Shell (Route: /) -->
+    <div id="landing-shell"></div>
+
+    <!-- Standalone Authentication Shell (Routes: /login, /register) -->
+    <div id="auth-page-shell" class="hidden"></div>
+
+    <div id="app-container" class="hidden">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="brand-name">MINDWATCH</div>
+            </div>
+            
+            <nav class="nav-section">
+                <div class="nav-label">Overview</div>
+                <a href="/" class="nav-item" data-view="landing">
+                    <i class="fas fa-compass"></i> Home
+                </a>
+                <a href="/dashboard" class="nav-item active" data-view="dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-view="journal">
+                    <i class="fas fa-book"></i> Journal
+                </a>
+                <a href="#" class="nav-item" data-view="analysis">
+                    <i class="fas fa-wand-magic-sparkles"></i> Emotional Analysis
+                </a>
+                <a href="#" class="nav-item" data-view="trends">
+                    <i class="fas fa-chart-line"></i> Trends
+                </a>
+                <a href="#" class="nav-item" data-view="insights">
+                    <i class="fas fa-lightbulb"></i> Insights
+                </a>
+                <a href="#" class="nav-item" data-view="reports">
+                    <i class="fas fa-file-alt"></i> Reports
+                </a>
+                <a href="#" class="nav-item" data-view="assistant">
+                    <i class="fas fa-robot"></i> AI Assistant
+                </a>
+                <a href="#" class="nav-item" data-view="activity">
+                    <i class="fas fa-desktop"></i> Activity Monitor
+                </a>
+                <a href="#" class="nav-item" data-view="games">
+                    <i class="fas fa-gamepad"></i> Relaxation Games
+                </a>
+                <a href="#" class="nav-item" data-view="support">
+                    <i class="fas fa-user-md"></i> Professional Support
+                </a>
+
+                <div class="nav-label">Analysis Tools</div>
+                <a href="#" class="nav-item" data-view="manual-text">
+                    <i class="fas fa-align-left"></i> Manual Text
+                </a>
+                <a href="#" class="nav-item" data-view="image-analysis">
+                    <i class="fas fa-image"></i> Image Analysis
+                </a>
+                <a href="#" class="nav-item" data-view="audio-analysis">
+                    <i class="fas fa-microphone"></i> Audio Analysis
+                </a>
+                <a href="#" class="nav-item" data-view="youtube-video">
+                    <i class="fab fa-youtube"></i> YouTube Video
+                </a>
+                <a href="#" class="nav-item" data-view="youtube-channel">
+                    <i class="fab fa-youtube-square"></i> YouTube Channel
+                </a>
+                <a href="#" class="nav-item" data-view="youtube-live">
+                    <i class="fab fa-youtube"></i> YouTube Live Chat
+                </a>
+                <a href="#" class="nav-item" data-view="comparison-tool">
+                    <i class="fas fa-columns"></i> Comparison Tool
+                </a>
+                <div style="flex:1"></div>
+                
+                <div class="nav-label">Account</div>
+                <a href="#" class="nav-item" id="nav-settings" data-view="settings">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+                <a href="#" class="nav-item" id="nav-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <canvas id="app-ambient-canvas" aria-hidden="true"></canvas>
+            <div class="mw-app-orb" style="width:320px;height:320px;background:rgba(124,92,252,0.16);top:-90px;left:10%;"></div>
+            <div class="mw-app-orb" style="width:280px;height:280px;background:rgba(34,211,238,0.12);bottom:-80px;right:6%;animation-delay:-4s;"></div>
+            <header class="topbar">
+                <div class="page-title" id="topbar-title">Dashboard</div>
+                
+                <div class="topbar-actions">
+                    <button class="btn btn-ghost" id="mobile-menu-btn" style="display:none;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <button class="user-profile-btn" id="profile-btn">
+                        <div class="avatar"><i class="fas fa-user"></i></div>
+                        <span id="topbar-username">Sign In</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="content-area" id="app-root">
+                <!-- Views are injected here -->
+            </main>
+        </div>
+        
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-5);">
+                <h2 id="auth-title">Welcome back</h2>
+                <button class="btn btn-ghost" id="close-auth-modal"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <form id="auth-form">
+                <div id="auth-error" class="hidden" style="color: var(--danger); font-size: 14px; margin-bottom: 16px; padding: 10px; background: rgba(239, 68, 68, 0.1); border-radius: 6px;"></div>
+                
+                <div class="input-group hidden" id="auth-name-group">
+                    <label class="input-label">Name</label>
+                    <input type="text" id="auth-name" class="input-field" placeholder="How should we call you?" autocomplete="name">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <input type="email" id="auth-email" class="input-field" placeholder="you@example.com" autocomplete="email">
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <input type="password" id="auth-password" class="input-field" placeholder="••••••••" autocomplete="current-password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="auth-submit-btn" style="width: 100%; margin-top: var(--space-4);">
+                    Sign In
+                </button>
+            </form>
+            
+            <p style="text-align: center; margin-top: var(--space-5); font-size: 14px; color: var(--text-muted);">
+                <a href="#" id="toggle-auth-mode" style="color: var(--primary);">Don't have an account? Create one</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Mood Enhancement Modal -->
+    <div class="modal-overlay" id="mood-modal" style="display:none; z-index: 9999;">
+        <div class="modal-content" style="max-width:500px; text-align:center;">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 0;">
+                <button class="btn btn-ghost" id="close-mood-modal"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <i class="fas fa-gamepad" style="font-size:48px; color:var(--primary); margin-bottom:16px;"></i>
+            <h2 id="mood-title" style="margin-bottom:12px;">Need a quick break?</h2>
+            <p style="color:var(--text-muted); margin-bottom:24px;" id="mood-desc">
+                We noticed your analysis showed some heavy emotions. Taking a brief moment to play a relaxing game can help reset your state of mind.
+            </p>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:24px;">
+                <a href="https://tetris.com/play-tetris" target="_blank" class="card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:16px; transition:transform 0.2s;">
+                    <i class="fas fa-cubes" style="font-size:24px; color:var(--success); margin-bottom:8px;"></i>
+                    <strong style="color:var(--text-main);">Tetris</strong>
+                    <span style="font-size:12px; color:var(--text-muted);">Focus & Flow</span>
+                </a>
+                <a href="https://sudoku.com" target="_blank" class="card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:16px; transition:transform 0.2s;">
+                    <i class="fas fa-border-all" style="font-size:24px; color:var(--info); margin-bottom:8px;"></i>
+                    <strong style="color:var(--text-main);">Sudoku</strong>
+                    <span style="font-size:12px; color:var(--text-muted);">Logic Puzzle</span>
+                </a>
+                <a href="https://play2048.co" target="_blank" class="card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:16px; transition:transform 0.2s;">
+                    <i class="fas fa-th-large" style="font-size:24px; color:var(--warning); margin-bottom:8px;"></i>
+                    <strong style="color:var(--text-main);">2048</strong>
+                    <span style="font-size:12px; color:var(--text-muted);">Relaxing Math</span>
+                </a>
+                <a href="https://quickdraw.withgoogle.com" target="_blank" class="card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:16px; transition:transform 0.2s;">
+                    <i class="fas fa-pencil-alt" style="font-size:24px; color:var(--primary); margin-bottom:8px;"></i>
+                    <strong style="color:var(--text-main);">Quick, Draw!</strong>
+                    <span style="font-size:12px; color:var(--text-muted);">Fun Doodling</span>
+                </a>
+            </div>
+            
+            <button class="btn btn-secondary" style="width:100%;" onclick="document.getElementById('mood-modal').style.display='none'">No thanks, I'm good</button>
+        </div>
+    </div>
+
+    <!-- Professional Support & Mental Health Consultants Modal -->
+    <div class="modal-overlay" id="support-modal" style="display:none; z-index: 9999;">
+        <div class="modal-content" style="max-width:860px; max-height:90vh; overflow-y:auto; padding:var(--space-6); background:var(--card); border:1px solid var(--border); box-shadow:var(--shadow-lg);">
+            <!-- Header -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); border-bottom:1px solid var(--border); padding-bottom:var(--space-3);">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg, rgba(124, 92, 252, 0.25), rgba(34, 211, 238, 0.25)); display:flex; align-items:center; justify-content:center; color:#22D3EE; font-size:22px;">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div>
+                        <h2 style="font-size:22px; margin:0; color:var(--text-main);">Professional Mental Health Support</h2>
+                        <p style="margin:2px 0 0; font-size:13px; color:var(--text-muted);">Verified clinical psychologists, psychiatrists & 24/7 confidential counseling</p>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" id="close-support-modal" style="font-size:18px; padding:6px 10px;" onclick="DashboardView.closeProfessionalSupportModal()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Elevated Stress Alert Banner (Dynamic) -->
+            <div id="support-modal-alert-banner" style="display:none; margin-bottom:var(--space-4); padding:14px 18px; border-radius:var(--radius-md); background:rgba(248, 113, 113, 0.14); border:1px solid rgba(248, 113, 113, 0.45);">
+                <div style="display:flex; align-items:flex-start; gap:12px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size:22px; color:var(--danger); margin-top:2px;"></i>
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong id="support-modal-alert-title" style="color:var(--danger); font-size:14px; text-transform:uppercase; letter-spacing:0.5px;">High Stress Signal Detected (PSS-10 ≥ 27/40)</strong>
+                            <span id="support-modal-stress-badge" class="badge badge-danger">Stress Score: 0.0</span>
+                        </div>
+                        <p id="support-modal-alert-desc" style="font-size:13px; color:var(--text-main); line-height:1.5; margin:0;">
+                            Your emotional pattern reflections indicate heightened stress and arousal exceeding your safety baseline. 
+                            You don't have to navigate this alone — our verified mental health consultants are available right now to offer personalized guidance, evidence-based coping tools, and clinical reassurance.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mind Relaxation Games Strip -->
+            <div id="support-modal-games-strip" style="margin-bottom:var(--space-4); padding:12px 16px; border-radius:var(--radius-md); background:var(--soft-green); border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <i class="fas fa-gamepad" style="color:var(--primary); font-size:18px;"></i>
+                    <span style="font-size:13px; color:var(--text-main);">
+                        <strong>Relax Your Mind:</strong> Take a short mental reset break with relaxing games:
+                    </span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="https://tetris.com/play-tetris" target="_blank" class="btn btn-sm btn-secondary" style="padding:4px 10px; font-size:12px;"><i class="fas fa-cubes"></i> Tetris</a>
+                    <a href="https://sudoku.com" target="_blank" class="btn btn-sm btn-secondary" style="padding:4px 10px; font-size:12px;"><i class="fas fa-border-all"></i> Sudoku</a>
+                    <a href="https://play2048.co" target="_blank" class="btn btn-sm btn-secondary" style="padding:4px 10px; font-size:12px;"><i class="fas fa-th-large"></i> 2048</a>
+                    <button type="button" class="btn btn-sm btn-primary" style="padding:4px 10px; font-size:12px;" onclick="DashboardView.closeProfessionalSupportModal(); App.navigate('games');"><i class="fas fa-gamepad"></i> All Games</button>
+                </div>
+            </div>
+
+            <!-- 24/7 Crisis Helpline Strip -->
+            <div style="margin-bottom:var(--space-5); padding:12px 16px; border-radius:var(--radius-md); background:rgba(34, 211, 238, 0.08); border:1px solid rgba(34, 211, 238, 0.28); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <i class="fas fa-phone-volume" style="color:var(--accent); font-size:18px;"></i>
+                    <span style="font-size:13px; color:var(--text-main);">
+                        <strong>Immediate Crisis Need?</strong> Free 24/7 National Helplines:
+                    </span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="tel:14416" class="btn btn-sm btn-secondary" style="color:var(--accent); text-decoration:none; padding:4px 10px; font-size:12px;">
+                        <i class="fas fa-phone-alt"></i> Tele-MANAS: 14416
+                    </a>
+                    <a href="tel:18005990019" class="btn btn-sm btn-secondary" style="color:var(--accent); text-decoration:none; padding:4px 10px; font-size:12px;">
+                        <i class="fas fa-phone-alt"></i> Kiran: 1800-599-0019
+                    </a>
+                    <a href="tel:988" class="btn btn-sm btn-secondary" style="color:var(--accent); text-decoration:none; padding:4px 10px; font-size:12px;">
+                        <i class="fas fa-phone-alt"></i> 988 Lifeline
+                    </a>
+                </div>
+            </div>
+
+            <!-- Consultant Filter Tabs -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-4); flex-wrap:wrap; gap:8px;">
+                <h3 style="font-size:16px; margin:0; color:var(--text-main);">Featured Certified Consultants</h3>
+                <div id="support-filter-tabs" style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-secondary active" data-filter="all" onclick="DashboardView.filterConsultants('all', this)">All Specialists</button>
+                    <button class="btn btn-sm btn-secondary" data-filter="psychiatrist" onclick="DashboardView.filterConsultants('psychiatrist', this)">Psychiatrists</button>
+                    <button class="btn btn-sm btn-secondary" data-filter="psychologist" onclick="DashboardView.filterConsultants('psychologist', this)">Clinical Psychologists</button>
+                    <button class="btn btn-sm btn-secondary" data-filter="stress" onclick="DashboardView.filterConsultants('stress', this)">Stress & Burnout</button>
+                </div>
+            </div>
+
+            <!-- Consultant List Container -->
+            <div id="support-modal-consultants-list" style="display:flex; flex-direction:column; gap:var(--space-4); margin-bottom:var(--space-5);">
+                <div class="skeleton" style="height:110px;"></div>
+                <div class="skeleton" style="height:110px;"></div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:var(--space-4); flex-wrap:wrap; gap:10px;">
+                <span style="font-size:12px; color:var(--text-muted);"><i class="fas fa-shield-alt" style="color:var(--success);"></i> 100% Confidential • HIPAA & Tele-Health Compliant</span>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-secondary" onclick="DashboardView.closeProfessionalSupportModal()">Dismiss</button>
+                    <button class="btn btn-primary" onclick="DashboardView.closeProfessionalSupportModal(); App.navigate('support');"><i class="fas fa-user-md"></i> Open Full Support Center</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultation Booking Modal -->
+    <div class="modal-overlay" id="booking-modal" style="display:none; z-index: 10000;">
+        <div class="modal-content" style="max-width:520px; padding:var(--space-6); background:var(--card); border:1px solid var(--border); box-shadow:var(--shadow-lg);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="width:36px; height:36px; border-radius:10px; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center;">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3 style="margin:0; font-size:18px;">Schedule Consultation</h3>
+                </div>
+                <button class="btn btn-ghost" onclick="DashboardView.closeBookingModal()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div id="booking-consultant-preview" style="margin-bottom:var(--space-4); padding:12px; border-radius:var(--radius-md); background:var(--surface-1); border:1px solid var(--border); display:flex; gap:12px; align-items:center;">
+                <!-- Filled dynamically -->
+            </div>
+
+            <form id="consultation-booking-form" onsubmit="DashboardView.handleBookingSubmit(event)">
+                <input type="hidden" id="book-consultant-id" value="">
+                
+                <div class="input-group">
+                    <label class="input-label">Preferred Date</label>
+                    <input type="date" id="book-date" class="input-field" required>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Preferred Time Slot</label>
+                    <select id="book-time" class="input-field" required>
+                        <option value="10:00 AM - 10:45 AM">Morning: 10:00 AM - 10:45 AM</option>
+                        <option value="02:30 PM - 03:15 PM" selected>Afternoon: 02:30 PM - 03:15 PM</option>
+                        <option value="05:00 PM - 05:45 PM">Evening: 05:00 PM - 05:45 PM</option>
+                        <option value="07:30 PM - 08:15 PM">Night: 07:30 PM - 08:15 PM</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Consultation Mode</label>
+                    <select id="book-mode" class="input-field">
+                        <option value="video">🔒 Encrypted Video Call (Recommended)</option>
+                        <option value="audio">📞 Direct Phone / Voice Call</option>
+                        <option value="chat">💬 Real-time Private Messaging</option>
+                        <option value="in_person">🏥 In-Clinic Visit</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">What would you like to focus on? (Optional)</label>
+                    <textarea id="book-notes" class="input-field" style="min-height:70px;" placeholder="e.g. Work stress, sleep disruption, emotional fatigue..."></textarea>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:var(--space-5);">
+                    <button type="button" class="btn btn-secondary" style="flex:1;" onclick="DashboardView.closeBookingModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="book-submit-btn" style="flex:2;">
+                        <i class="fas fa-check-circle"></i> Confirm Free Booking
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JS Architecture -->
+    <script src="/js/api.js?v=cosmic-4"></script>
+    <script src="/js/auth.js?v=cosmic-3"></script>
+    <script src="/js/views/landing.js?v=cosmic-3"></script>
+    <script src="/js/views/auth_page.js?v=cosmic-3"></script>
+    <script src="/js/views/dashboard.js?v=cosmic-4"></script>
+    <script src="/js/views/journal.js?v=cosmic-3"></script>
+    <script src="/js/views/analysis.js?v=cosmic-3"></script>
+    <script src="/js/views/trends.js?v=cosmic-4"></script>
+    <script src="/js/views/tools.js?v=cosmic-3"></script>
+    <script src="/js/views/assistant.js?v=cosmic-3"></script>
+    <script src="/js/views/insights.js?v=cosmic-3"></script>
+    <script src="/js/views/reports.js?v=cosmic-3"></script>
+    <script src="/js/views/games.js?v=cosmic-3"></script>
+    <script src="/js/views/activity.js?v=cosmic-3"></script>
+    <script src="/js/views/support.js?v=cosmic-3"></script>
+    <script src="/js/app.js?v=cosmic-3"></script>
+</body>
+</html>

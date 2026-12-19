@@ -1,0 +1,16 @@
+{
+  "model_name": "Linear SVM",
+  "accuracy": 0.903063276167948,
+  "f1_score": 0.9048714316735552,
+  "classes": [
+    "anger",
+    "fear",
+    "joy",
+    "love",
+    "sad",
+    "suprise"
+  ],
+  "n_features": 5000,
+  "training_samples": 169098,
+  "test_samples": 42275
+}

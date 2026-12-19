@@ -1,0 +1,74 @@
+# MINDWATCH AI dependencies
+# Use a supported Python 3.11+ interpreter (3.14 is supported by the current
+# ranges below). The project intentionally keeps the web and Streamlit surfaces
+# in one environment so either entry point can be launched after installation.
+
+# Web application
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+alembic>=1.13
+pydantic>=2.6
+pydantic-settings>=2.2
+python-jose[cryptography]>=3.3
+passlib[bcrypt]>=1.7
+bcrypt>=4.0,<5.0
+python-multipart>=0.0.9
+email-validator>=2.1
+python-dateutil>=2.8
+reportlab>=4.0
+httpx>=0.27
+openai>=1.40,<4.0
+twilio>=9.0
+
+# Streamlit application
+streamlit>=1.50
+streamlit-option-menu>=0.3.6
+
+# Machine learning / model runtime
+transformers>=4.40,<5.0
+torch>=2.2
+sentencepiece>=0.2
+scikit-learn>=1.4
+xgboost>=2.0
+imbalanced-learn>=0.12
+accelerate>=0.30
+
+# Data processing and visualization
+pandas>=2.1
+numpy>=1.26
+plotly>=5.18
+matplotlib>=3.8
+seaborn>=0.13
+
+# Text processing and integrations
+emoji>=2.8
+regex>=2023.10
+python-dotenv>=1.0
+tqdm>=4.66
+requests>=2.31
+google-api-python-client>=2.108
+praw>=7.7
+tweepy>=4.14
+
+# Export and media tools
+openpyxl>=3.1
+joblib>=1.3
+fpdf2>=2.7
+Pillow>=10.0
+pydub>=0.25
+static-ffmpeg>=2.5
+imageio-ffmpeg>=0.5
+SpeechRecognition>=3.10
+pytchat>=0.5
+pystray>=0.19
+
+# Optional facial emotion analysis. The application selects DeepFace's
+# PyTorch backend at runtime and uses the YuNet detector.
+deepface>=0.0.101
+opencv-python>=4.8
+keras>=3.5
+
+# Tests
+pytest>=8.0
