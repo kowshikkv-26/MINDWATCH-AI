@@ -6,16 +6,34 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from config import BACKEND_DIR, settings
 
 
-DATABASE_URL = settings.DATABASE_URL
-if DATABASE_URL.startswith("sqlite:///./"):
-    relative_path = DATABASE_URL.removeprefix("sqlite:///./")
-    database_path = (BACKEND_DIR / relative_path).resolve()
-    database_path.parent.mkdir(parents=True, exist_ok=True)
-    DATABASE_URL = f"sqlite:///{database_path.as_posix()}"
-elif DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL.removeprefix("postgres://")
-elif DATABASE_URL.startswith("postgresql://"):
-    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL.removeprefix("postgresql://")
+def _normalize_database_url(raw_url: str | None) -> str:
+    url = (raw_url or "").strip()
+    if url.lower().startswith("psql "):
+        url = url[5:].strip()
+    if len(url) >= 2 and url[0] == url[-1] and url[0] in ('"', "'"):
+        url = url[1:-1].strip()
+    if not url:
+        return f"sqlite:///{(BACKEND_DIR / 'mindwatch.db').as_posix()}"
+    if url.startswith("<") or "your " in url.lower() and "://" not in url:
+        raise RuntimeError(
+            "DATABASE_URL is still set to a placeholder string. "
+            "Set DATABASE_URL in Render Environment Variables to your actual Neon postgresql://... URL."
+        )
+    if url.startswith("sqlite:///./"):
+        relative_path = url.removeprefix("sqlite:///./")
+        database_path = (BACKEND_DIR / relative_path).resolve()
+        database_path.parent.mkdir(parents=True, exist_ok=True)
+        return f"sqlite:///{database_path.as_posix()}"
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    if url.startswith("postgresql+psycopg2://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql+psycopg2://")
+    return url
+
+
+DATABASE_URL = _normalize_database_url(settings.DATABASE_URL)
 
 connect_args = {}
 engine_kwargs = {}
